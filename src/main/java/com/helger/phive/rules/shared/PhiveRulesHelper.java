@@ -16,6 +16,8 @@
  */
 package com.helger.phive.rules.shared;
 
+import java.time.ZoneId;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -28,6 +30,7 @@ import com.helger.phive.api.source.IValidationSource;
 import com.helger.phive.xml.schematron.SchematronNamespaceBeautifier;
 import com.helger.phive.xml.schematron.ValidationExecutorSchematron;
 import com.helger.phive.xml.schematron.ValidationExecutorSchematronBuilder;
+import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.xml.namespace.IIterableNamespaceContext;
 
 /**
@@ -42,11 +45,98 @@ public final class PhiveRulesHelper
   {}
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT (@NonNull final IReadableResource aRes,
                                                          @Nullable final IIterableNamespaceContext aNsCtx)
   {
+    return createXslt2 (aRes, aNsCtx, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 1.0 Schematron.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aNsCtx
+   *        The namespace context to use. May be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt1 (@NonNull final IReadableResource aRes,
+                                                          @Nullable final IIterableNamespaceContext aNsCtx,
+                                                          @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                          @Nullable final ZoneId aTimeZone)
+  {
     SchematronNamespaceBeautifier.addMappings (aNsCtx);
-    return ValidationExecutorSchematronBuilder.xslt2 (aRes).namespaceContext (aNsCtx).build ();
+    return ValidationExecutorSchematronBuilder.xslt1 (aRes)
+                                              .namespaceContext (aNsCtx)
+                                              .xsltProcessor (aXsltProcessor)
+                                              .timeZone (aTimeZone)
+                                              .build ();
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aNsCtx
+   *        The namespace context to use. May be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2 (@NonNull final IReadableResource aRes,
+                                                          @Nullable final IIterableNamespaceContext aNsCtx,
+                                                          @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                          @Nullable final ZoneId aTimeZone)
+  {
+    SchematronNamespaceBeautifier.addMappings (aNsCtx);
+    return ValidationExecutorSchematronBuilder.xslt2 (aRes)
+                                              .namespaceContext (aNsCtx)
+                                              .xsltProcessor (aXsltProcessor)
+                                              .timeZone (aTimeZone)
+                                              .build ();
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 3.0 Schematron.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aNsCtx
+   *        The namespace context to use. May be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt3 (@NonNull final IReadableResource aRes,
+                                                          @Nullable final IIterableNamespaceContext aNsCtx,
+                                                          @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                          @Nullable final ZoneId aTimeZone)
+  {
+    SchematronNamespaceBeautifier.addMappings (aNsCtx);
+    return ValidationExecutorSchematronBuilder.xslt3 (aRes)
+                                              .namespaceContext (aNsCtx)
+                                              .xsltProcessor (aXsltProcessor)
+                                              .timeZone (aTimeZone)
+                                              .build ();
   }
 
   @NonNull

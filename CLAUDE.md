@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **phive-rules-shared** is a single-artifact Java library providing the *shared base* used by all validation rule modules of [PHIVE](https://github.com/phax/phive) (Philip Helger Integrative Validation Engine): the registration SPI, the discovery/registration engine, and the small set of helper classes that every rule module (in `phive-rules-foundations` **and** in `phive-rules`) depends on.
 
-It was extracted in 2026 from `phive-rules-foundations` (where it lived as the `phive-rules-foundation-api` module in package `com.helger.phive.rules.foundation`) into this standalone repository, and in the process the package was renamed to **`com.helger.phive.rules.shared`**. It is versioned independently, **starting at `1.0.0`**.
+It was extracted in 2026 from `phive-rules-foundations` (where it lived as the `phive-rules-foundation-api` module in package `com.helger.phive.rules.foundation`) into this standalone repository, and in the process the package was renamed to **`com.helger.phive.rules.shared`**. It is versioned independently: `1.0.x` is based on phive 12 / ph-schematron 10 (Java 17), **`2.0.0`** moved to phive 13 / ph-schematron 11 (Java 21).
 
 Part of the Peppol solution stack: https://github.com/phax/peppol
 
@@ -18,13 +18,13 @@ mvn test                 # Run the tests only
 mvn test -Dtest=SPITest  # Run a single test class
 ```
 
-CI targets Java 17 (built/tested on 17, 21, 25), matching the rest of the phive-rules ecosystem.
+Java 21 is the minimum (required by phive 13 and ph-schematron 11); `java.version` is set in the POM. CI builds/tests on 21 and 25 and deploys snapshots from 21. Use `j21 && mvn ...` locally.
 
 ### Relationship to the rest of the ecosystem
 
 - The dependency direction is strictly `phive-rules` → `phive-rules-foundations` → **`phive-rules-shared`**. This library sits at the bottom and must **not** depend on any of them.
 - Consumers depend on this artifact as `com.helger.phive.rules:phive-rules-shared`, so **this project must be installed/released before `phive-rules-foundations` (and therefore `phive-rules`) builds**. Locally: run `mvn install` here first.
-- Because it is consumed as a `SNAPSHOT` until released, sibling projects that reference `1.0.0-SNAPSHOT` need it present in the local `~/.m2` (or deployed) before they compile.
+- Because it is consumed as a `SNAPSHOT` until released, sibling projects that reference a `-SNAPSHOT` version (currently `2.0.0-SNAPSHOT`) need it present in the local `~/.m2` (or deployed) before they compile.
 
 ## Architecture
 
@@ -36,10 +36,14 @@ phive-rules-shared/
 │   ├── IValidationRulesRegistrarSPI.java     # The SPI every rule module implements
 │   ├── ValidationRulesRegistrar.java         # ServiceLoader-based discovery/registration engine
 │   ├── DVRHelper.java                        # DVRCoordinate creation with version parsing
+│   ├── PhiveRulesHelper.java                 # createXSLT (prebuilt XSLT 2.0 executor), requireVESID
+│   ├── PhiveRulesCIIHelper.java              # createXSLT_CII_D16B/D22B (CII namespace contexts)
+│   ├── PhiveRulesUBLHelper.java              # createXSLT_UBL20..25, createUBL21NSContext
 │   ├── PhiveRulesInitializationException.java # Thrown when a prerequisite VES is missing
 │   └── PhiveRulesTestHelper.java             # Test utility (isContentCorrect) used by rule modules
 ├── src/test/java/com/helger/phive/rules/shared/
-│   └── SPITest.java                          # Validates the META-INF/services declarations
+│   ├── SPITest.java                          # Validates the META-INF/services declarations
+│   └── PhiveRulesTestHelperTest.java         # isContentCorrect with in-memory SCH/XSLT resources
 ├── src/main/resources/{LICENSE,NOTICE}
 └── src/etc/{javadoc.css,license-template.txt}
 ```
@@ -50,21 +54,24 @@ phive-rules-shared/
 - `ValidationRulesRegistrar` — `registerAllValidationRules (registry)` discovers all SPI implementations on the classpath via the JDK `ServiceLoader`, then registers them in rounds: an implementation is only invoked once every coordinate from its `getAllPrerequisites()` is present in the registry, otherwise it is deferred and retried in a later round. If a full round passes with no progress, the remaining prerequisites are considered unresolvable and an `IllegalStateException` is thrown.
 - `DVRHelper` — `createCoordinate (…)` wraps `DVRCoordinate.create`, converting a checked `DVRVersionException` into an `IllegalArgumentException`.
 - `PhiveRulesInitializationException` — runtime exception thrown when a prerequisite VES coordinate is missing.
-- `PhiveRulesTestHelper` — `isContentCorrect (executor)` verifies that the rule resource behind a validation executor is valid (XSD is skipped; each Schematron flavour is parsed via the matching `ph-schematron` resource type).
+- `PhiveRulesHelper` / `PhiveRulesCIIHelper` / `PhiveRulesUBLHelper` — `createXSLT…` build a `ValidationExecutorSchematron` for a prebuilt XSLT 2.0 Schematron (`ValidationExecutorSchematronBuilder.xslt2`) with the matching namespace context. Each has an overload taking an `ISchematronXsltProcessor` and a `ZoneId` (both nullable: `null` means the phive default, Saxon, and the system time zone).
+- `PhiveRulesTestHelper` — `isContentCorrect (executor)` verifies that the rule resource behind a validation executor is valid (XSD is skipped; each Schematron validation type of phive 13 is parsed via the matching `ph-schematron` resource type). It takes phase, parameters and XSLT processor from a `ValidationExecutorSchematron` and passes the XSLT version of the validation type, so prebuilt XSLTs are checked against their declared version. The XSLT processor must always be set explicitly (Saxon if the executor has none), because `phive-xml` puts both Saxon and phoxtrot on the class path and ph-schematron 11 then refuses to pick one.
 
 ### Dependencies
 
-Deliberately minimal — this library has **no** dependency on any document-binding library:
+Deliberately minimal — document-binding libraries are only **optional** dependencies (needed only by the CII/UBL helpers):
 
 | Dependency | Scope | Purpose |
 |---|---|---|
 | `slf4j-api` | compile | Logging facade |
-| `phive-xml` | compile | PHIVE XML validation API (transitively brings ph-commons, ph-diver and ph-schematron) |
+| `phive-xml` | compile | PHIVE XML validation API (transitively brings ph-commons, ph-diver and ph-schematron incl. Saxon and phoxtrot) |
+| `ph-cii-d16b`, `ph-cii-d22b` | compile, optional | Namespace contexts for `PhiveRulesCIIHelper` |
+| `ph-ubl20` … `ph-ubl25` | compile, optional | Namespace contexts for `PhiveRulesUBLHelper` |
 | `junit` | test | Test framework (JUnit 4) |
 | `slf4j-simple` | test | Test logging |
 | `ph-unittest-support-ext` | test | `SPITestHelper` and other test utilities |
 
-The POM is **self-contained**: it inherits directly from `com.helger:parent-pom:3.1.0` and imports the BOMs (`ph-commons-parent-pom` 12.3.3, `ph-schematron-parent-pom` 10.0.0, `ph-diver-parent-pom` 4.2.1, `phive-parent-pom` 12.1.0) itself, rather than inheriting a project-specific parent.
+The POM is **self-contained**: it inherits directly from `com.helger:parent-pom` and imports the BOMs (`ph-commons-bom`, `ph-schematron-bom` 11.x, `ph-diver-bom`, `phive-bom` 13.x, `ph-cii-bom`, `ph-ubl-bom`) itself, rather than inheriting a project-specific parent. Check `pom.xml` for the exact versions.
 
 ## Imports & Annotations
 
@@ -78,6 +85,7 @@ This codebase uses **ph-commons 12.x** (restructured packages) and **JSpecify** 
 - **Framework:** JUnit 4
 - **Test logging:** SLF4J Simple
 - `SPITest` calls `SPITestHelper.testIfAllSPIImplementationsAreValid ()` to validate the `META-INF/services` registration. This library ships the SPI *interface* only (no implementation of its own), so the test guards the declaration mechanics.
+- `PhiveRulesTestHelperTest` runs `isContentCorrect` on in-memory Schematron and XSLT resources (use distinct resource IDs, ph-schematron caches by ID).
 
 ## Packaging
 

@@ -38,6 +38,12 @@ Add the following to your `pom.xml` to use this artifact, replacing `x.y.z` with
 
 # News and noteworthy
 
+v2.0.0 - work in progress
+* Java 21 is now the minimum requirement
+* Updated to phive 13.0.0 and ph-schematron 11.2.0
+* `PhiveRulesTestHelper.isContentCorrect` supports all Schematron validation types of phive 13, checks the declared XSLT version, and uses the phase, parameters and XSLT processor of the executor (Saxon by default)
+* Added overloads of `PhiveRulesHelper.createXSLT` and the `PhiveRulesCIIHelper`/`PhiveRulesUBLHelper` `createXSLT_...` methods that take an XSLT processor and a time zone
+
 v1.0.0 - 2026-03-08
 * Initial release
 * Holds the shared registration SPI (`IValidationRulesRegistrarSPI`), the `ValidationRulesRegistrar` and the core helper classes (`DVRHelper`, `PhiveRulesInitializationException`, `PhiveRulesTestHelper`) in package `com.helger.phive.rules.shared`

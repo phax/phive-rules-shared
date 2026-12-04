@@ -16,14 +16,18 @@
  */
 package com.helger.phive.rules.shared;
 
+import java.time.ZoneId;
+
 import javax.xml.XMLConstants;
 
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import com.helger.annotation.concurrent.Immutable;
 import com.helger.annotation.style.ReturnsMutableObject;
 import com.helger.io.resource.IReadableResource;
 import com.helger.phive.xml.schematron.ValidationExecutorSchematron;
+import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.ubl20.UBL20NamespaceContext;
 import com.helger.ubl21.UBL21NamespaceContext;
 import com.helger.ubl22.UBL22NamespaceContext;
@@ -61,36 +65,168 @@ public final class PhiveRulesUBLHelper
   @NonNull
   public static ValidationExecutorSchematron createXSLT_UBL20 (@NonNull final IReadableResource aRes)
   {
-    return PhiveRulesHelper.createXSLT (aRes, UBL20NamespaceContext.getInstance ());
+    return createXslt2Ubl20 (aRes, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron with the namespace context of
+   * {@link UBL20NamespaceContext}.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2Ubl20 (@NonNull final IReadableResource aRes,
+                                                               @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                               @Nullable final ZoneId aTimeZone)
+  {
+    return PhiveRulesHelper.createXslt2 (aRes, UBL20NamespaceContext.getInstance (), aXsltProcessor, aTimeZone);
   }
 
   @NonNull
   public static ValidationExecutorSchematron createXSLT_UBL21 (@NonNull final IReadableResource aRes)
   {
-    return PhiveRulesHelper.createXSLT (aRes, UBL21NamespaceContext.getInstance ());
+    return createXslt2Ubl21 (aRes, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron with the namespace context of
+   * {@link UBL21NamespaceContext}.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2Ubl21 (@NonNull final IReadableResource aRes,
+                                                               @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                               @Nullable final ZoneId aTimeZone)
+  {
+    return PhiveRulesHelper.createXslt2 (aRes, UBL21NamespaceContext.getInstance (), aXsltProcessor, aTimeZone);
   }
 
   @NonNull
   public static ValidationExecutorSchematron createXSLT_UBL22 (@NonNull final IReadableResource aRes)
   {
-    return PhiveRulesHelper.createXSLT (aRes, UBL22NamespaceContext.getInstance ());
+    return createXslt2Ubl22 (aRes, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron with the namespace context of
+   * {@link UBL22NamespaceContext}.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2Ubl22 (@NonNull final IReadableResource aRes,
+                                                               @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                               @Nullable final ZoneId aTimeZone)
+  {
+    return PhiveRulesHelper.createXslt2 (aRes, UBL22NamespaceContext.getInstance (), aXsltProcessor, aTimeZone);
   }
 
   @NonNull
   public static ValidationExecutorSchematron createXSLT_UBL23 (@NonNull final IReadableResource aRes)
   {
-    return PhiveRulesHelper.createXSLT (aRes, UBL23NamespaceContext.getInstance ());
+    return createXslt2Ubl23 (aRes, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron with the namespace context of
+   * {@link UBL23NamespaceContext}.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2Ubl23 (@NonNull final IReadableResource aRes,
+                                                               @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                               @Nullable final ZoneId aTimeZone)
+  {
+    return PhiveRulesHelper.createXslt2 (aRes, UBL23NamespaceContext.getInstance (), aXsltProcessor, aTimeZone);
   }
 
   @NonNull
   public static ValidationExecutorSchematron createXSLT_UBL24 (@NonNull final IReadableResource aRes)
   {
-    return PhiveRulesHelper.createXSLT (aRes, UBL24NamespaceContext.getInstance ());
+    return createXslt2Ubl24 (aRes, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron with the namespace context of
+   * {@link UBL24NamespaceContext}.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2Ubl24 (@NonNull final IReadableResource aRes,
+                                                               @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                               @Nullable final ZoneId aTimeZone)
+  {
+    return PhiveRulesHelper.createXslt2 (aRes, UBL24NamespaceContext.getInstance (), aXsltProcessor, aTimeZone);
   }
 
   @NonNull
   public static ValidationExecutorSchematron createXSLT_UBL25 (@NonNull final IReadableResource aRes)
   {
-    return PhiveRulesHelper.createXSLT (aRes, UBL25NamespaceContext.getInstance ());
+    return createXslt2Ubl25 (aRes, null, null);
+  }
+
+  /**
+   * Create a validation executor for a prebuilt XSLT 2.0 Schematron with the namespace context of
+   * {@link UBL25NamespaceContext}.
+   *
+   * @param aRes
+   *        The XSLT resource. May not be <code>null</code>.
+   * @param aXsltProcessor
+   *        The XSLT processor to use. May be <code>null</code> to use the phive default (Saxon).
+   * @param aTimeZone
+   *        The time zone of the current date and time during validation. May be <code>null</code>
+   *        to use the system default.
+   * @return The created executor. Never <code>null</code>.
+   * @since 2.0.0
+   */
+  @NonNull
+  public static ValidationExecutorSchematron createXslt2Ubl25 (@NonNull final IReadableResource aRes,
+                                                               @Nullable final ISchematronXsltProcessor aXsltProcessor,
+                                                               @Nullable final ZoneId aTimeZone)
+  {
+    return PhiveRulesHelper.createXslt2 (aRes, UBL25NamespaceContext.getInstance (), aXsltProcessor, aTimeZone);
   }
 }

@@ -16,6 +16,8 @@
  */
 package com.helger.phive.rules.shared;
 
+import java.util.Map;
+
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,11 +25,17 @@ import org.slf4j.LoggerFactory;
 import com.helger.annotation.concurrent.Immutable;
 import com.helger.io.resource.IReadableResource;
 import com.helger.phive.api.EValidationType;
+import com.helger.phive.api.IValidationType;
 import com.helger.phive.api.artefact.IValidationArtefact;
 import com.helger.phive.api.executor.IValidationExecutor;
+import com.helger.phive.xml.schematron.ValidationExecutorSchematron;
 import com.helger.phive.xml.source.IValidationSourceXML;
+import com.helger.schematron.api.xslt.processor.ISchematronXsltProcessor;
 import com.helger.schematron.pure.SchematronResourcePureXPath;
+import com.helger.schematron.purexslt.SchematronResourcePureXslt;
+import com.helger.schematron.saxon.SaxonXsltProcessor;
 import com.helger.schematron.sch.SchematronResourceSCH;
+import com.helger.schematron.schxslt.xslt1.SchematronResourceSchXslt_XSLT1;
 import com.helger.schematron.schxslt.xslt2.SchematronResourceSchXslt_XSLT2;
 import com.helger.schematron.schxslt2.xslt.SchematronResourceSchXslt2;
 import com.helger.schematron.xslt.SchematronResourceXSLT;
@@ -45,8 +53,9 @@ public final class PhiveRulesTestHelper
   {
     final IValidationArtefact aVA = aVE.getValidationArtefact ();
     final IReadableResource aRes = aVA.getRuleResource ();
+    final IValidationType aVT = aVA.getValidationType ();
 
-    if (aVA.getValidationType () == EValidationType.XSD || aVA.getValidationType () == EValidationType.PARTIAL_XSD)
+    if (aVT == EValidationType.XSD)
     {
       // Don't check XSD, because the dependency list will is not correctly
       // available
@@ -58,26 +67,73 @@ public final class PhiveRulesTestHelper
       return true;
     }
 
+    // Use the same settings as the executor, so that the Schematron is checked the way it is
+    // executed. The time zone is not needed, because it only affects the validation.
+    String sPhase = null;
+    Map <String, String> aParameters = null;
+    ISchematronXsltProcessor aXsltProcessor = null;
+    if (aVE instanceof final ValidationExecutorSchematron aVESch)
+    {
+      sPhase = aVESch.getPhase ();
+      aParameters = aVESch.getAllParameters ();
+      aXsltProcessor = aVESch.getXsltProcessor ();
+    }
+    if (aXsltProcessor == null)
+    {
+      // Same default as ValidationExecutorSchematron.DEFAULT_XSLT_PROCESSOR_ID. It must be set
+      // explicitly, because phive has both Saxon and phoxtrot on the class path
+      aXsltProcessor = new SaxonXsltProcessor ();
+    }
+
     // Check that the passed Schematron is valid
-    if (aVA.getValidationType () == EValidationType.SCHEMATRON_PURE_XPATH2)
-      return SchematronResourcePureXPath.builder (aRes).build ().isValidSchematron ();
-
-    if (aVA.getValidationType () == EValidationType.SCHEMATRON_SCH_ISO_XSLT2)
-      return SchematronResourceSCH.builder (aRes).build ().isValidSchematron ();
-
-    if (aVA.getValidationType () == EValidationType.SCHEMATRON_XSLT1 ||
-        aVA.getValidationType () == EValidationType.SCHEMATRON_XSLT2 ||
-        aVA.getValidationType () == EValidationType.SCHEMATRON_XSLT3)
-      return SchematronResourceXSLT.builder (aRes).build ().isValidSchematron ();
-
-    if (aVA.getValidationType () == EValidationType.SCHEMATRON_SCHXSLT1_XSLT2)
-      return SchematronResourceSchXslt_XSLT2.builder (aRes).build ().isValidSchematron ();
-
-    if (aVA.getValidationType () == EValidationType.SCHEMATRON_SCHXSLT2_XSLT3)
-      return SchematronResourceSchXslt2.builder (aRes).build ().isValidSchematron ();
-
-    // Assume success
-    LOGGER.warn ("Unexpected validation type: " + aVA.getValidationType () + " - assuming it is okay");
-    return true;
+    return switch (aVT)
+    {
+      case EValidationType.SCHEMATRON_PURE_XPATH2 -> SchematronResourcePureXPath.builder (aRes)
+                                                                                .phase (sPhase)
+                                                                                .build ()
+                                                                                .isValidSchematron ();
+      case EValidationType.SCHEMATRON_PURE_XSLT1, EValidationType.SCHEMATRON_PURE_XSLT2, EValidationType.SCHEMATRON_PURE_XSLT3 -> SchematronResourcePureXslt.builder (aRes)
+                                                                                                                                                            .xsltVersion (aVT.getXsltVersion ())
+                                                                                                                                                            .phase (sPhase)
+                                                                                                                                                            .xsltProcessor (aXsltProcessor)
+                                                                                                                                                            .build ()
+                                                                                                                                                            .isValidSchematron ();
+      case EValidationType.SCHEMATRON_SCH_ISO_XSLT2 -> SchematronResourceSCH.builder (aRes)
+                                                                            .phase (sPhase)
+                                                                            .parameters (aParameters)
+                                                                            .xsltProcessor (aXsltProcessor)
+                                                                            .build ()
+                                                                            .isValidSchematron ();
+      case EValidationType.SCHEMATRON_SCHXSLT1_XSLT1 -> SchematronResourceSchXslt_XSLT1.builder (aRes)
+                                                                                       .phase (sPhase)
+                                                                                       .parameters (aParameters)
+                                                                                       .xsltProcessor (aXsltProcessor)
+                                                                                       .build ()
+                                                                                       .isValidSchematron ();
+      case EValidationType.SCHEMATRON_SCHXSLT1_XSLT2 -> SchematronResourceSchXslt_XSLT2.builder (aRes)
+                                                                                       .phase (sPhase)
+                                                                                       .parameters (aParameters)
+                                                                                       .xsltProcessor (aXsltProcessor)
+                                                                                       .build ()
+                                                                                       .isValidSchematron ();
+      case EValidationType.SCHEMATRON_SCHXSLT2_XSLT3 -> SchematronResourceSchXslt2.builder (aRes)
+                                                                                  .phase (sPhase)
+                                                                                  .parameters (aParameters)
+                                                                                  .xsltProcessor (aXsltProcessor)
+                                                                                  .build ()
+                                                                                  .isValidSchematron ();
+      case EValidationType.SCHEMATRON_XSLT1, EValidationType.SCHEMATRON_XSLT2, EValidationType.SCHEMATRON_XSLT3, EValidationType.SCHEMATRON_OIOUBL -> SchematronResourceXSLT.builder (aRes)
+                                                                                                                                                                            .xsltVersion (aVT.getXsltVersion ())
+                                                                                                                                                                            .parameters (aParameters)
+                                                                                                                                                                            .xsltProcessor (aXsltProcessor)
+                                                                                                                                                                            .build ()
+                                                                                                                                                                            .isValidSchematron ();
+      default ->
+      {
+        // Assume success
+        LOGGER.warn ("Unexpected validation type: " + aVT + " - assuming it is okay");
+        yield true;
+      }
+    };
   }
 }

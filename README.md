@@ -40,9 +40,12 @@ Add the following to your `pom.xml` to use this artifact, replacing `x.y.z` with
 
 v2.0.0 - work in progress
 * Java 21 is now the minimum requirement
-* Updated to phive 13.0.0 and ph-schematron 11.2.0
+* Updated to phive 13.0.1 and ph-schematron 11.2.0
 * `PhiveRulesTestHelper.isContentCorrect` supports all Schematron validation types of phive 13, checks the declared XSLT version, and uses the phase, parameters and XSLT processor of the executor (Saxon by default)
-* Added overloads of `PhiveRulesHelper.createXSLT` and the `PhiveRulesCIIHelper`/`PhiveRulesUBLHelper` `createXSLT_...` methods that take an XSLT processor and a time zone
+* Added `PhiveRulesHelper.createXslt1/2/3`, `PhiveRulesUBLHelper.createXslt2Ubl20` to `createXslt2Ubl25` and `PhiveRulesCIIHelper.createXslt2CiiD16B/D22B`, which take an XSLT processor and a time zone (both nullable: `null` means the phive default, Saxon, and the system time zone)
+* Added `PhiveRulesXsltProcessor` with the shared, immutable XSLT processor instances `SAXON` and `PHOXTROT`, to be passed to the `createXslt…` methods
+* Added the registry based test helpers `PhiveRulesTestHelper.getAllMissingRuleResources`, `getAllIncorrectRuleResources` and `getAllTestFileFailures` - they return lists of failure messages, so that no test framework dependency is needed
+* Deprecated `PhiveRulesHelper.createXSLT`, `PhiveRulesUBLHelper.createXSLT_UBL20` to `createXSLT_UBL25` and `PhiveRulesCIIHelper.createXSLT_CII_D16B/D22B` for removal - they use the phive default XSLT processor and the system time zone implicitly
 
 v1.0.0 - 2026-03-08
 * Initial release

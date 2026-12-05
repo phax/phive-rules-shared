@@ -40,6 +40,7 @@ public final class PhiveRulesCIIHelper
   {}
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_CII_D16B (@NonNull final IReadableResource aRes)
   {
     return createXslt2CiiD16B (aRes, null, null);
@@ -68,6 +69,7 @@ public final class PhiveRulesCIIHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_CII_D22B (@NonNull final IReadableResource aRes)
   {
     return createXslt2CiiD22B (aRes, null, null);

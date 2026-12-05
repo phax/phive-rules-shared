@@ -36,11 +36,12 @@ phive-rules-shared/
 │   ├── IValidationRulesRegistrarSPI.java     # The SPI every rule module implements
 │   ├── ValidationRulesRegistrar.java         # ServiceLoader-based discovery/registration engine
 │   ├── DVRHelper.java                        # DVRCoordinate creation with version parsing
-│   ├── PhiveRulesHelper.java                 # createXSLT (prebuilt XSLT 2.0 executor), requireVESID
-│   ├── PhiveRulesCIIHelper.java              # createXSLT_CII_D16B/D22B (CII namespace contexts)
-│   ├── PhiveRulesUBLHelper.java              # createXSLT_UBL20..25, createUBL21NSContext
+│   ├── PhiveRulesHelper.java                 # createXslt1/2/3 (prebuilt XSLT executors), requireVESID
+│   ├── PhiveRulesCIIHelper.java              # createXslt2CiiD16B/D22B (CII namespace contexts)
+│   ├── PhiveRulesUBLHelper.java              # createXslt2Ubl20..25, createUBL21NSContext
 │   ├── PhiveRulesInitializationException.java # Thrown when a prerequisite VES is missing
-│   └── PhiveRulesTestHelper.java             # Test utility (isContentCorrect) used by rule modules
+│   ├── PhiveRulesXsltProcessor.java          # Shared XSLT processor instances SAXON and PHOXTROT
+│   └── PhiveRulesTestHelper.java             # Test utilities (isContentCorrect, registry checks) used by rule modules
 ├── src/test/java/com/helger/phive/rules/shared/
 │   ├── SPITest.java                          # Validates the META-INF/services declarations
 │   └── PhiveRulesTestHelperTest.java         # isContentCorrect with in-memory SCH/XSLT resources
@@ -54,8 +55,9 @@ phive-rules-shared/
 - `ValidationRulesRegistrar` — `registerAllValidationRules (registry)` discovers all SPI implementations on the classpath via the JDK `ServiceLoader`, then registers them in rounds: an implementation is only invoked once every coordinate from its `getAllPrerequisites()` is present in the registry, otherwise it is deferred and retried in a later round. If a full round passes with no progress, the remaining prerequisites are considered unresolvable and an `IllegalStateException` is thrown.
 - `DVRHelper` — `createCoordinate (…)` wraps `DVRCoordinate.create`, converting a checked `DVRVersionException` into an `IllegalArgumentException`.
 - `PhiveRulesInitializationException` — runtime exception thrown when a prerequisite VES coordinate is missing.
-- `PhiveRulesHelper` / `PhiveRulesCIIHelper` / `PhiveRulesUBLHelper` — `createXSLT…` build a `ValidationExecutorSchematron` for a prebuilt XSLT 2.0 Schematron (`ValidationExecutorSchematronBuilder.xslt2`) with the matching namespace context. Each has an overload taking an `ISchematronXsltProcessor` and a `ZoneId` (both nullable: `null` means the phive default, Saxon, and the system time zone).
-- `PhiveRulesTestHelper` — `isContentCorrect (executor)` verifies that the rule resource behind a validation executor is valid (XSD is skipped; each Schematron validation type of phive 13 is parsed via the matching `ph-schematron` resource type). It takes phase, parameters and XSLT processor from a `ValidationExecutorSchematron` and passes the XSLT version of the validation type, so prebuilt XSLTs are checked against their declared version. The XSLT processor must always be set explicitly (Saxon if the executor has none), because `phive-xml` puts both Saxon and phoxtrot on the class path and ph-schematron 11 then refuses to pick one.
+- `PhiveRulesHelper` / `PhiveRulesCIIHelper` / `PhiveRulesUBLHelper` — build a `ValidationExecutorSchematron` for a prebuilt Schematron XSLT with the matching namespace context: `PhiveRulesHelper.createXslt1/2/3 (res, nsCtx, xsltProcessor, timeZone)` for XSLT 1.0/2.0/3.0 (`ValidationExecutorSchematronBuilder.xslt1/2/3`), `PhiveRulesUBLHelper.createXslt2Ubl20..25 (res, xsltProcessor, timeZone)` and `PhiveRulesCIIHelper.createXslt2CiiD16B/D22B (...)` for XSLT 2.0. XSLT processor and time zone are nullable (`null` means the phive default, Saxon, and the system time zone). The old `createXSLT (res, nsCtx)`, `createXSLT_UBL20..25 (res)` and `createXSLT_CII_D16B/D22B (res)` are deprecated for removal since 2.0.0.
+- `PhiveRulesXsltProcessor` — the public constants `SAXON` and `PHOXTROT`: one immutable instance each, shared by all rule modules (since 2.0.0; the modules had package-private `CXsltProcessor` copies before). Rule modules pass them to the `createXslt…` methods.
+- `PhiveRulesTestHelper` — registry based checks (since 2.0.0) used by every rule module's tests: `getAllMissingRuleResources (registry)`, `getAllIncorrectRuleResources (registry)` and `getAllTestFileFailures (registry, testFiles[, afterEachFile])`. Each validation executor is checked only once, even if it is part of several VES. They return lists of failure messages instead of asserting, so that this library has no JUnit dependency (JUnit and `jaxb-impl`, for the SVRL parsing, are test scope only). `isContentCorrect (executor)` verifies that the rule resource behind a validation executor is valid (XSD is skipped; each Schematron validation type of phive 13 is parsed via the matching `ph-schematron` resource type). It takes phase, parameters and XSLT processor from a `ValidationExecutorSchematron` and passes the XSLT version of the validation type, so prebuilt XSLTs are checked against their declared version. The XSLT processor must always be set explicitly (Saxon if the executor has none), because `phive-xml` puts both Saxon and phoxtrot on the class path and ph-schematron 11 then refuses to pick one.
 
 ### Dependencies
 
@@ -68,6 +70,7 @@ Deliberately minimal — document-binding libraries are only **optional** depend
 | `ph-cii-d16b`, `ph-cii-d22b` | compile, optional | Namespace contexts for `PhiveRulesCIIHelper` |
 | `ph-ubl20` … `ph-ubl25` | compile, optional | Namespace contexts for `PhiveRulesUBLHelper` |
 | `junit` | test | Test framework (JUnit 4) |
+| `jaxb-impl` | test | JAXB implementation for the SVRL parsing in the `getAllTestFileFailures` test (version from the imported `jaxb-bom`) |
 | `slf4j-simple` | test | Test logging |
 | `ph-unittest-support-ext` | test | `SPITestHelper` and other test utilities |
 

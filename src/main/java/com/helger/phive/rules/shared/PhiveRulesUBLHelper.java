@@ -63,6 +63,7 @@ public final class PhiveRulesUBLHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_UBL20 (@NonNull final IReadableResource aRes)
   {
     return createXslt2Ubl20 (aRes, null, null);
@@ -91,6 +92,7 @@ public final class PhiveRulesUBLHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_UBL21 (@NonNull final IReadableResource aRes)
   {
     return createXslt2Ubl21 (aRes, null, null);
@@ -119,6 +121,7 @@ public final class PhiveRulesUBLHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_UBL22 (@NonNull final IReadableResource aRes)
   {
     return createXslt2Ubl22 (aRes, null, null);
@@ -147,6 +150,7 @@ public final class PhiveRulesUBLHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_UBL23 (@NonNull final IReadableResource aRes)
   {
     return createXslt2Ubl23 (aRes, null, null);
@@ -175,6 +179,7 @@ public final class PhiveRulesUBLHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_UBL24 (@NonNull final IReadableResource aRes)
   {
     return createXslt2Ubl24 (aRes, null, null);
@@ -203,6 +208,7 @@ public final class PhiveRulesUBLHelper
   }
 
   @NonNull
+  @Deprecated (forRemoval = true, since = "2.0.0")
   public static ValidationExecutorSchematron createXSLT_UBL25 (@NonNull final IReadableResource aRes)
   {
     return createXslt2Ubl25 (aRes, null, null);

@@ -63,10 +63,10 @@ public final class PhiveRulesTestHelperTest
   public void testSchematron ()
   {
     assertTrue (PhiveRulesTestHelper.isContentCorrect (ValidationExecutorSchematronBuilder.pureXPath2 (_res ("pure.sch",
-                                                                                                           SCH))
+                                                                                                             SCH))
                                                                                           .build ()));
     assertTrue (PhiveRulesTestHelper.isContentCorrect (ValidationExecutorSchematronBuilder.schIso (_res ("iso.sch",
-                                                                                                       SCH))
+                                                                                                         SCH))
                                                                                           .build ()));
   }
 
@@ -77,17 +77,19 @@ public final class PhiveRulesTestHelperTest
     final String sXslt3 = XSLT_PREFIX + "3.0" + XSLT_SUFFIX;
 
     assertTrue (PhiveRulesTestHelper.isContentCorrect (ValidationExecutorSchematronBuilder.xslt2 (_res ("v2-as-2.xslt",
-                                                                                                      sXslt2))
+                                                                                                        sXslt2))
                                                                                           .build ()));
-    assertTrue (PhiveRulesTestHelper.isContentCorrect (PhiveRulesHelper.createXSLT (_res ("v2-helper.xslt", sXslt2),
-                                                                                    null)));
+    assertTrue (PhiveRulesTestHelper.isContentCorrect (PhiveRulesHelper.createXslt2 (_res ("v2-helper.xslt", sXslt2),
+                                                                                     null,
+                                                                                     null,
+                                                                                     null)));
     assertTrue (PhiveRulesTestHelper.isContentCorrect (ValidationExecutorSchematronBuilder.xslt3 (_res ("v3-as-3.xslt",
-                                                                                                      sXslt3))
+                                                                                                        sXslt3))
                                                                                           .build ()));
 
     // A stylesheet declaring XSLT 3.0 must not be used as XSLT 2.0
     assertFalse (PhiveRulesTestHelper.isContentCorrect (ValidationExecutorSchematronBuilder.xslt2 (_res ("v3-as-2.xslt",
-                                                                                                       sXslt3))
+                                                                                                         sXslt3))
                                                                                            .build ()));
   }
 }

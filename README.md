@@ -38,7 +38,7 @@ Add the following to your `pom.xml` to use this artifact, replacing `x.y.z` with
 
 # News and noteworthy
 
-v2.0.0 - work in progress
+v2.0.0 - 2026-12-05
 * Java 21 is now the minimum requirement
 * Updated to phive 13.0.1 and ph-schematron 11.2.0
 * `PhiveRulesTestHelper.isContentCorrect` supports all Schematron validation types of phive 13, checks the declared XSLT version, and uses the phase, parameters and XSLT processor of the executor (Saxon by default)

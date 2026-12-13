@@ -38,6 +38,10 @@ Add the following to your `pom.xml` to use this artifact, replacing `x.y.z` with
 
 # News and noteworthy
 
+v2.0.1 - work in progress
+* Requires at least ph-commons 12.9.2
+* Added the new class `CPhiveRulesSharedVersion` with the constants `BUILD_VERSION` and `BUILD_TIMESTAMP`, read from the build-time generated `phive-rules-shared-version.properties`
+
 v2.0.0 - 2026-12-05
 * Java 21 is now the minimum requirement
 * Updated to phive 13.0.1 and ph-schematron 11.2.0

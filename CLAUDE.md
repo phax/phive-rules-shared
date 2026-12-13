@@ -10,6 +10,8 @@ It was extracted in 2026 from `phive-rules-foundations` (where it lived as the `
 
 Part of the Peppol solution stack: https://github.com/phax/peppol
 
+The library version is available at runtime via `com.helger.phive.rules.shared.CPhiveRulesSharedVersion.BUILD_VERSION` (and `BUILD_TIMESTAMP`), read from `src/main/resources/phive-rules-shared-version.properties` via ph-commons `BuildVersionInfo.readFromClassPath` (needs ph-commons 12.9.2 or later). That file is filtered by Maven (`${project.version}`, `${maven.build.timestamp}`); `pom.xml` filters all `*.properties` resources of that module, so do not add `.properties` files there containing `${...}` that must stay literal.
+
 ## Build Commands
 
 ```bash
